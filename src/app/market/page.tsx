@@ -8,14 +8,18 @@ import WatchCard from "@/components/WatchCard";
 import WtbCard from "@/components/WtbCard";
 import MessagesView from "@/components/MessagesView";
 import SellModal from "@/components/SellModal";
+import GuidelinesSupportModal, {
+  InfoModalTab,
+} from "@/components/GuidelinesSupportModal";
 import {
   useMarket,
   WatchListing,
-  CURRENT_USER,
 } from "@/context/MarketContext";
 
 export default function MarketplacePage() {
   const {
+    currentUserEmail,
+    currentUserName,
     watches,
     savedIds,
     threads,
@@ -35,16 +39,21 @@ export default function MarketplacePage() {
   const [priceFilter, setPriceFilter] = useState("ALL");
   const [conditionFilter, setConditionFilter] = useState("ALL");
   const [locationFilter, setLocationFilter] = useState("ALL");
-  const [sortBy, setSortBy] = useState<"NEWEST" | "PRICE_ASC" | "PRICE_DESC">("NEWEST");
+  const [sortBy, setSortBy] = useState<"NEWEST" | "PRICE_ASC" | "PRICE_DESC">(
+    "NEWEST"
+  );
 
   const [isSellModalOpen, setIsSellModalOpen] = useState(false);
   const [modalDefaultType, setModalDefaultType] = useState<"WTS" | "WTB">("WTS");
+  const [infoModalTab, setInfoModalTab] = useState<InfoModalTab>(null);
   const [selectedWatch, setSelectedWatch] = useState<WatchListing | null>(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [bidAmount, setBidAmount] = useState("");
   const [bidSuccess, setBidSuccess] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeThreadId, setActiveThreadId] = useState<string>(threads[0]?.id || "");
+  const [activeThreadId, setActiveThreadId] = useState<string>(
+    threads[0]?.id || ""
+  );
 
   const handleOpenModal = (type: "WTS" | "WTB") => {
     setModalDefaultType(type);
@@ -86,7 +95,8 @@ export default function MarketplacePage() {
     return watches
       .filter((w) => {
         if (activeSection === "SAVED") return savedIds.includes(w.id);
-        if (activeSection === "MY_LISTINGS") return w.seller === CURRENT_USER;
+        if (activeSection === "MY_LISTINGS")
+          return w.sellerEmail === currentUserEmail;
         if (activeSection === "WTB") return w.type === "WTB" && w.visible;
         return w.type === "WTS" && w.visible;
       })
@@ -124,6 +134,7 @@ export default function MarketplacePage() {
     watches,
     activeSection,
     savedIds,
+    currentUserEmail,
     searchQuery,
     brandFilter,
     conditionFilter,
@@ -134,7 +145,7 @@ export default function MarketplacePage() {
 
   const wtsCount = watches.filter((w) => w.type === "WTS").length + 122;
   const wtbCount = watches.filter((w) => w.type === "WTB").length + 45;
-  const myListings = watches.filter((w) => w.seller === CURRENT_USER);
+  const myListings = watches.filter((w) => w.sellerEmail === currentUserEmail);
   const unreadMessagesCount = threads.filter((t) => t.unread).length;
 
   const headerMeta: Record<
@@ -193,6 +204,7 @@ export default function MarketplacePage() {
             myListingsCount={myListings.length}
             unreadMessagesCount={unreadMessagesCount}
             onOpenSellModal={handleOpenModal}
+            onOpenInfoModal={(tab) => setInfoModalTab(tab)}
           />
         </div>
 
@@ -217,6 +229,10 @@ export default function MarketplacePage() {
                 onOpenSellModal={(type) => {
                   setMobileMenuOpen(false);
                   handleOpenModal(type);
+                }}
+                onOpenInfoModal={(tab) => {
+                  setMobileMenuOpen(false);
+                  setInfoModalTab(tab);
                 }}
               />
             </div>
@@ -329,7 +345,9 @@ export default function MarketplacePage() {
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-[11px] text-[#8C877E]">None</span>
+                              <span className="text-[11px] text-[#8C877E]">
+                                None
+                              </span>
                             )}
                           </td>
                           <td className="py-3.5 px-4 font-semibold text-[#1C1B1A]">
@@ -567,7 +585,6 @@ export default function MarketplacePage() {
         </main>
       </div>
 
-      {/* Add WTS / WTB Listing Modal with Multi-Photo Upload */}
       <SellModal
         isOpen={isSellModalOpen}
         defaultType={modalDefaultType}
@@ -578,7 +595,14 @@ export default function MarketplacePage() {
         }}
       />
 
-      {/* Watch Detail Modal (Photo Gallery + Place Bid + Message Seller) */}
+      <GuidelinesSupportModal
+        activeTab={infoModalTab}
+        defaultName={currentUserName}
+        defaultEmail={currentUserEmail}
+        onClose={() => setInfoModalTab(null)}
+        onSwitchTab={(tab) => setInfoModalTab(tab)}
+      />
+
       {selectedWatch && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl border border-[#E6E2DA] max-w-md w-full overflow-hidden">
@@ -646,8 +670,7 @@ export default function MarketplacePage() {
                 {selectedWatch.location})
               </p>
 
-              {/* Place a Bid Form (Syncs to Profile -> Bids tab) */}
-              {selectedWatch.seller !== CURRENT_USER && (
+              {selectedWatch.sellerEmail !== currentUserEmail && (
                 <form
                   onSubmit={handlePlaceBidSubmit}
                   className="mt-4 pt-3 border-t border-[#F0EDE6]"

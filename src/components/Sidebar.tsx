@@ -21,6 +21,7 @@ interface SidebarProps {
   myListingsCount: number;
   unreadMessagesCount: number;
   onOpenSellModal: (defaultType: "WTS" | "WTB") => void;
+  onOpenInfoModal: (tab: "GUIDELINES" | "SUPPORT") => void;
 }
 
 export default function Sidebar({
@@ -32,6 +33,7 @@ export default function Sidebar({
   myListingsCount,
   unreadMessagesCount,
   onOpenSellModal,
+  onOpenInfoModal,
 }: SidebarProps) {
   return (
     <aside className="w-60 shrink-0 bg-[#FBFBF9] border-r border-[#E6E2DA] flex flex-col justify-between p-4 min-h-[calc(100vh-4rem)]">
@@ -154,11 +156,19 @@ export default function Sidebar({
       </div>
 
       <div className="pt-6 border-t border-[#E6E2DA] space-y-2 text-[11px] text-[#6B6762]">
-        <button className="flex items-center gap-2 hover:text-[#1C1B1A]">
+        <button
+          type="button"
+          onClick={() => onOpenInfoModal("GUIDELINES")}
+          className="flex items-center gap-2 hover:text-[#1C1B1A]"
+        >
           <FileText className="w-3.5 h-3.5" />
           Trading guidelines
         </button>
-        <button className="flex items-center gap-2 hover:text-[#1C1B1A]">
+        <button
+          type="button"
+          onClick={() => onOpenInfoModal("SUPPORT")}
+          className="flex items-center gap-2 hover:text-[#1C1B1A]"
+        >
           <HelpCircle className="w-3.5 h-3.5" />
           Help &amp; support
         </button>
