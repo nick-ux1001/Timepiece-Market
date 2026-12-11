@@ -12,20 +12,14 @@ import {
   EyeOff,
   CheckCircle2,
   MessageSquarePlus,
-  LogOut,
 } from "lucide-react";
-import { useMarket } from "@/context/MarketContext";
+import { useMarket, CURRENT_USER } from "@/context/MarketContext";
 
 type ProfileTab = "ORDERS" | "BIDS" | "TRANSACTIONS";
 type OrderSubFilter = "ALL" | "WTS" | "WTB";
 
 export default function ProfilePage() {
   const {
-    currentUserEmail,
-    currentUserName,
-    currentProfile,
-    signOut,
-    updateProfileName,
     watches,
     bids,
     transactions,
@@ -39,37 +33,16 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("ORDERS");
   const [orderFilter, setOrderFilter] = useState<OrderSubFilter>("ALL");
 
-  const [isEditingName, setIsEditingName] = useState(false);
-  const [nameDraft, setNameDraft] = useState(currentUserName);
-
   const [feedbackTxId, setFeedbackTxId] = useState<string | null>(null);
   const [rating, setRating] = useState<1 | 0 | -1>(1);
   const [comment, setComment] = useState("");
 
-  const userListings = watches.filter(
-    (w) => w.sellerEmail === currentUserEmail
-  );
+  const userListings = watches.filter((w) => w.seller === CURRENT_USER);
   const filteredOrders = userListings.filter((item) =>
     orderFilter === "ALL" ? true : item.type === orderFilter
   );
 
-  const userBids = bids.filter((b) => b.bidderEmail === currentUserEmail);
-  const userTransactions = transactions.filter(
-    (t) => t.ownerEmail === currentUserEmail
-  );
-
-  const userReviews = reviews.filter(
-    (r) => r.targetEmail === currentUserEmail || r.reviewerEmail === currentUserEmail
-  );
-  const reputationScore = reviews
-    .filter((r) => r.targetEmail === currentUserEmail)
-    .reduce((acc, r) => acc + r.rating, 0);
-
-  const handleSaveName = () => {
-    if (!nameDraft.trim()) return;
-    updateProfileName(nameDraft);
-    setIsEditingName(false);
-  };
+  const reputationScore = reviews.reduce((acc, r) => acc + r.rating, 0);
 
   const handleFeedbackSubmit = (e: React.FormEvent, txId: string) => {
     e.preventDefault();
@@ -98,10 +71,8 @@ export default function ProfilePage() {
 
         <Link
           href="/"
-          onClick={signOut}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#E2DFD9] bg-white px-3 py-1.5 text-xs font-medium text-[#6B6762] hover:text-[#7A2E3A]"
+          className="text-xs font-medium text-[#6B6762] hover:text-[#7A2E3A]"
         >
-          <LogOut className="w-3.5 h-3.5" />
           Sign out
         </Link>
       </header>
@@ -110,54 +81,14 @@ export default function ProfilePage() {
         <section className="bg-white rounded-xl border border-[#E6E2DA] p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
             <div className="h-14 w-14 rounded-full bg-[#7A2E3A] text-white flex items-center justify-center font-serif-editorial text-xl shrink-0">
-              {currentUserName.charAt(0).toUpperCase()}
+              RM
             </div>
 
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                {isEditingName ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      value={nameDraft}
-                      onChange={(e) => setNameDraft(e.target.value)}
-                      className="rounded-md border border-[#E2DFD9] px-2.5 py-1 text-sm font-medium text-[#1C1B1A] focus:border-[#7A2E3A] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleSaveName}
-                      className="rounded-md bg-[#7A2E3A] px-3 py-1 text-xs font-medium text-white hover:bg-[#63242E]"
-                    >
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNameDraft(currentUserName);
-                        setIsEditingName(false);
-                      }}
-                      className="rounded-md border border-[#E2DFD9] px-2.5 py-1 text-xs text-[#6B6762]"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <h1 className="font-serif-editorial text-2xl text-[#1C1B1A]">
-                      {currentUserName}
-                    </h1>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNameDraft(currentUserName);
-                        setIsEditingName(true);
-                      }}
-                      className="text-[11px] font-medium text-[#7A2E3A] hover:underline"
-                    >
-                      Edit name
-                    </button>
-                  </>
-                )}
-
+                <h1 className="font-serif-editorial text-2xl text-[#1C1B1A]">
+                  {CURRENT_USER}
+                </h1>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F3EE] text-[#2E7D5B] px-2.5 py-0.5 text-[11px] font-semibold">
                   <Award className="w-3.5 h-3.5" />
                   Reputation: {reputationScore >= 0 ? `+${reputationScore}` : reputationScore}
@@ -165,11 +96,10 @@ export default function ProfilePage() {
               </div>
 
               <p className="text-xs text-[#6B6762] mt-1">
-                {currentUserEmail} · {currentProfile.location} · Member since{" "}
-                {currentProfile.since}
+                Mindanao · Davao City · Member since 2024
               </p>
               <p className="text-xs text-[#2E7D5B] font-medium mt-1">
-                {currentProfile.status}
+                Active collector · Verified member
               </p>
             </div>
           </div>
@@ -184,9 +114,7 @@ export default function ProfilePage() {
               </p>
             </div>
             <div className="px-3 py-2 rounded-lg bg-[#FAF9F6] border border-[#EFECE6]">
-              <p className="text-lg font-bold text-[#1C1B1A]">
-                {userBids.length}
-              </p>
+              <p className="text-lg font-bold text-[#1C1B1A]">{bids.length}</p>
               <p className="text-[10px] uppercase tracking-wider text-[#8C877E]">
                 Bids
               </p>
@@ -206,10 +134,10 @@ export default function ProfilePage() {
           {(
             [
               { id: "ORDERS", label: `Orders (${userListings.length})` },
-              { id: "BIDS", label: `Bids (${userBids.length})` },
+              { id: "BIDS", label: `Bids (${bids.length})` },
               {
                 id: "TRANSACTIONS",
-                label: `Transactions (${userTransactions.length})`,
+                label: `Transactions (${transactions.length})`,
               },
             ] as const
           ).map((tab) => (
@@ -256,8 +184,7 @@ export default function ProfilePage() {
 
             {filteredOrders.length === 0 ? (
               <div className="bg-white rounded-xl border border-[#E6E2DA] p-10 text-center text-xs text-[#6B6762]">
-                No {orderFilter === "ALL" ? "" : orderFilter} orders found for{" "}
-                <strong>{currentUserEmail}</strong>.
+                No {orderFilter === "ALL" ? "" : orderFilter} orders found.
               </div>
             ) : (
               <div className="bg-white rounded-xl border border-[#E6E2DA] overflow-x-auto">
@@ -371,134 +298,122 @@ export default function ProfilePage() {
 
         {activeTab === "BIDS" && (
           <section className="bg-white rounded-xl border border-[#E6E2DA] overflow-x-auto">
-            {userBids.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[#6B6762]">
-                No bids placed yet for <strong>{currentUserEmail}</strong>.
-              </div>
-            ) : (
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[#E6E2DA] text-[10px] font-semibold uppercase tracking-wider text-[#8C877E] bg-[#FBFBF9]">
-                    <th className="py-3 px-4">Watch</th>
-                    <th className="py-3 px-4">Seller</th>
-                    <th className="py-3 px-4">Your Bid</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Date</th>
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#E6E2DA] text-[10px] font-semibold uppercase tracking-wider text-[#8C877E] bg-[#FBFBF9]">
+                  <th className="py-3 px-4">Watch</th>
+                  <th className="py-3 px-4">Seller</th>
+                  <th className="py-3 px-4">Your Bid</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0EDE6] text-xs">
+                {bids.map((bid) => (
+                  <tr key={bid.id} className="hover:bg-[#FAF9F6]">
+                    <td className="py-3.5 px-4 font-semibold text-[#1C1B1A]">
+                      {bid.watchTitle}
+                      <span className="block text-[11px] font-normal text-[#8C877E]">
+                        {bid.reference}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#6B6762]">
+                      {bid.seller}
+                    </td>
+                    <td className="py-3.5 px-4 font-bold text-[#7A2E3A]">
+                      {bid.amount.toLocaleString()} PHP
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="inline-flex rounded-full bg-[#E8F3EE] text-[#2E7D5B] px-2.5 py-0.5 text-[10px] font-semibold">
+                        {bid.status}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-right text-[#8C877E]">
+                      {bid.date}
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F0EDE6] text-xs">
-                  {userBids.map((bid) => (
-                    <tr key={bid.id} className="hover:bg-[#FAF9F6]">
-                      <td className="py-3.5 px-4 font-semibold text-[#1C1B1A]">
-                        {bid.watchTitle}
-                        <span className="block text-[11px] font-normal text-[#8C877E]">
-                          {bid.reference}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-[#6B6762]">
-                        {bid.seller}
-                      </td>
-                      <td className="py-3.5 px-4 font-bold text-[#7A2E3A]">
-                        {bid.amount.toLocaleString()} PHP
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="inline-flex rounded-full bg-[#E8F3EE] text-[#2E7D5B] px-2.5 py-0.5 text-[10px] font-semibold">
-                          {bid.status}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-right text-[#8C877E]">
-                        {bid.date}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+                ))}
+              </tbody>
+            </table>
           </section>
         )}
 
         {activeTab === "TRANSACTIONS" && (
           <section className="space-y-6">
             <div className="bg-white rounded-xl border border-[#E6E2DA] overflow-x-auto">
-              {userTransactions.length === 0 ? (
-                <div className="p-10 text-center text-xs text-[#6B6762]">
-                  No transactions yet for <strong>{currentUserEmail}</strong>.
-                </div>
-              ) : (
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#E6E2DA] text-[10px] font-semibold uppercase tracking-wider text-[#8C877E] bg-[#FBFBF9]">
-                      <th className="py-3 px-4">Timepiece</th>
-                      <th className="py-3 px-4">Counterparty</th>
-                      <th className="py-3 px-4">Amount</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4 text-right">
-                        Purchase &amp; Feedback
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0EDE6] text-xs">
-                    {userTransactions.map((tx) => (
-                      <tr key={tx.id} className="hover:bg-[#FAF9F6]">
-                        <td className="py-3.5 px-4 font-semibold text-[#1C1B1A]">
-                          {tx.watchTitle}
-                          <span className="block text-[11px] font-normal text-[#8C877E]">
-                            {tx.reference} · {tx.date}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-[#6B6762]">
-                          {tx.counterparty} ({tx.role})
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-[#1C1B1A]">
-                          {tx.amount.toLocaleString()} PHP
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                              tx.status === "Completed"
-                                ? "bg-[#E8F3EE] text-[#2E7D5B]"
-                                : "bg-[#F3E8EA] text-[#7A2E3A]"
-                            }`}
-                          >
-                            {tx.status}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <div className="inline-flex items-center gap-2">
-                            {tx.status !== "Completed" && (
-                              <button
-                                onClick={() => completeTransaction(tx.id)}
-                                className="inline-flex items-center gap-1 rounded-md bg-[#7A2E3A] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#63242E]"
-                              >
-                                <CheckCircle2 className="w-3 h-3" /> Complete
-                                Purchase
-                              </button>
-                            )}
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E6E2DA] text-[10px] font-semibold uppercase tracking-wider text-[#8C877E] bg-[#FBFBF9]">
+                    <th className="py-3 px-4">Timepiece</th>
+                    <th className="py-3 px-4">Counterparty</th>
+                    <th className="py-3 px-4">Amount</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">
+                      Purchase &amp; Feedback
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F0EDE6] text-xs">
+                  {transactions.map((tx) => (
+                    <tr key={tx.id} className="hover:bg-[#FAF9F6]">
+                      <td className="py-3.5 px-4 font-semibold text-[#1C1B1A]">
+                        {tx.watchTitle}
+                        <span className="block text-[11px] font-normal text-[#8C877E]">
+                          {tx.reference} · {tx.date}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-[#6B6762]">
+                        {tx.counterparty} ({tx.role})
+                      </td>
+                      <td className="py-3.5 px-4 font-bold text-[#1C1B1A]">
+                        {tx.amount.toLocaleString()} PHP
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                            tx.status === "Completed"
+                              ? "bg-[#E8F3EE] text-[#2E7D5B]"
+                              : "bg-[#F3E8EA] text-[#7A2E3A]"
+                          }`}
+                        >
+                          {tx.status}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          {tx.status !== "Completed" && (
+                            <button
+                              onClick={() => completeTransaction(tx.id)}
+                              className="inline-flex items-center gap-1 rounded-md bg-[#7A2E3A] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#63242E]"
+                            >
+                              <CheckCircle2 className="w-3 h-3" /> Complete
+                              Purchase
+                            </button>
+                          )}
 
-                            {tx.feedbackSubmitted ? (
-                              <span className="text-[11px] text-[#2E7D5B] font-medium">
-                                Feedback left
-                              </span>
-                            ) : (
-                              <button
-                                onClick={() =>
-                                  setFeedbackTxId(
-                                    feedbackTxId === tx.id ? null : tx.id
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 rounded border border-[#E2DFD9] px-2.5 py-1 text-[11px] font-medium text-[#1C1B1A] hover:bg-[#F5F3EE]"
-                              >
-                                <MessageSquarePlus className="w-3 h-3" /> Leave
-                                Feedback
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
+                          {tx.feedbackSubmitted ? (
+                            <span className="text-[11px] text-[#2E7D5B] font-medium">
+                              Feedback left
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() =>
+                                setFeedbackTxId(
+                                  feedbackTxId === tx.id ? null : tx.id
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded border border-[#E2DFD9] px-2.5 py-1 text-[11px] font-medium text-[#1C1B1A] hover:bg-[#F5F3EE]"
+                            >
+                              <MessageSquarePlus className="w-3 h-3" /> Leave
+                              Feedback
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
             {feedbackTxId && (
@@ -579,22 +494,22 @@ export default function ProfilePage() {
 
             <div className="bg-white rounded-xl border border-[#E6E2DA] p-5 space-y-3">
               <h3 className="font-serif-editorial text-lg text-[#1C1B1A]">
-                Reputation Log ({userReviews.length})
+                Reputation Log ({reviews.length})
               </h3>
-              {userReviews.length === 0 ? (
+              {reviews.length === 0 ? (
                 <p className="text-xs text-[#6B6762]">
                   No reputation feedback recorded yet.
                 </p>
               ) : (
                 <div className="divide-y divide-[#F0EDE6]">
-                  {userReviews.map((rev) => (
+                  {reviews.map((rev) => (
                     <div
                       key={rev.id}
                       className="py-3 flex items-start justify-between gap-4 text-xs"
                     >
                       <div>
                         <p className="font-semibold text-[#1C1B1A]">
-                          {rev.reviewerName}{" "}
+                          {rev.reviewer}{" "}
                           <span className="font-normal text-[#8C877E]">
                             · {rev.date}
                           </span>

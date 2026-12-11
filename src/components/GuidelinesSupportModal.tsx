@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { X, ShieldCheck, HelpCircle, CheckCircle2, Send } from "lucide-react";
 
 export type InfoModalTab = "GUIDELINES" | "SUPPORT" | null;
 
 interface GuidelinesSupportModalProps {
   activeTab: InfoModalTab;
-  defaultName?: string;
-  defaultEmail?: string;
   onClose: () => void;
   onSwitchTab: (tab: Exclude<InfoModalTab, null>) => void;
 }
@@ -51,27 +49,20 @@ const SUPPORT_FAQS = [
     a: "Click 'Post a WTB request' in the sidebar or WTB header, select 'Want to Buy (WTB)', attach reference photos or notes, and publish.",
   },
   {
-    q: "How does per-email profile and reputation scoring work?",
-    a: "Signing in with an email creates or loads that email's profile and lets you customize your display name under Profile. Once a purchase is finished under Profile → Transactions, click 'Leave Feedback' to update reputation.",
+    q: "How does collector reputation work?",
+    a: "Once a purchase is finished under Profile → Transactions, click 'Leave Feedback' to rate the deal (+1 Positive, Neutral, or -1 Negative) and add a comment. Your reputation score updates immediately.",
   },
 ];
 
 export default function GuidelinesSupportModal({
   activeTab,
-  defaultName = "Ryou Mercado",
-  defaultEmail = "",
   onClose,
   onSwitchTab,
 }: GuidelinesSupportModalProps) {
-  const [ticketName, setTicketName] = useState(defaultName);
-  const [ticketEmail, setTicketEmail] = useState(defaultEmail);
+  const [ticketName, setTicketName] = useState("Ryou Mercado");
+  const [ticketEmail, setTicketEmail] = useState("");
   const [ticketMessage, setTicketMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    setTicketName(defaultName);
-    setTicketEmail(defaultEmail);
-  }, [defaultName, defaultEmail]);
 
   if (!activeTab) return null;
 

@@ -14,12 +14,11 @@ import GuidelinesSupportModal, {
 import {
   useMarket,
   WatchListing,
+  CURRENT_USER,
 } from "@/context/MarketContext";
 
 export default function MarketplacePage() {
   const {
-    currentUserEmail,
-    currentUserName,
     watches,
     savedIds,
     threads,
@@ -95,8 +94,7 @@ export default function MarketplacePage() {
     return watches
       .filter((w) => {
         if (activeSection === "SAVED") return savedIds.includes(w.id);
-        if (activeSection === "MY_LISTINGS")
-          return w.sellerEmail === currentUserEmail;
+        if (activeSection === "MY_LISTINGS") return w.seller === CURRENT_USER;
         if (activeSection === "WTB") return w.type === "WTB" && w.visible;
         return w.type === "WTS" && w.visible;
       })
@@ -134,7 +132,6 @@ export default function MarketplacePage() {
     watches,
     activeSection,
     savedIds,
-    currentUserEmail,
     searchQuery,
     brandFilter,
     conditionFilter,
@@ -145,7 +142,7 @@ export default function MarketplacePage() {
 
   const wtsCount = watches.filter((w) => w.type === "WTS").length + 122;
   const wtbCount = watches.filter((w) => w.type === "WTB").length + 45;
-  const myListings = watches.filter((w) => w.sellerEmail === currentUserEmail);
+  const myListings = watches.filter((w) => w.seller === CURRENT_USER);
   const unreadMessagesCount = threads.filter((t) => t.unread).length;
 
   const headerMeta: Record<
@@ -597,8 +594,6 @@ export default function MarketplacePage() {
 
       <GuidelinesSupportModal
         activeTab={infoModalTab}
-        defaultName={currentUserName}
-        defaultEmail={currentUserEmail}
         onClose={() => setInfoModalTab(null)}
         onSwitchTab={(tab) => setInfoModalTab(tab)}
       />
@@ -670,7 +665,7 @@ export default function MarketplacePage() {
                 {selectedWatch.location})
               </p>
 
-              {selectedWatch.sellerEmail !== currentUserEmail && (
+              {selectedWatch.seller !== CURRENT_USER && (
                 <form
                   onSubmit={handlePlaceBidSubmit}
                   className="mt-4 pt-3 border-t border-[#F0EDE6]"

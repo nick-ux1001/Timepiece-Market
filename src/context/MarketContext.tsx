@@ -4,14 +4,6 @@ import React, { createContext, useContext, useState } from "react";
 
 export type ListingType = "WTS" | "WTB";
 
-export interface CollectorProfile {
-  email: string;
-  displayName: string;
-  location: string;
-  status: string;
-  since: string;
-}
-
 export interface WatchListing {
   id: string;
   type: ListingType;
@@ -24,7 +16,6 @@ export interface WatchListing {
   inclusions: string;
   location: string;
   seller: string;
-  sellerEmail: string;
   listedAgo: string;
   images: string[];
   notes?: string;
@@ -38,8 +29,6 @@ export interface BidItem {
   watchTitle: string;
   reference: string;
   seller: string;
-  sellerEmail: string;
-  bidderEmail: string;
   amount: number;
   status: "Active" | "Accepted" | "Outbid";
   date: string;
@@ -50,8 +39,6 @@ export interface TransactionItem {
   watchTitle: string;
   reference: string;
   counterparty: string;
-  counterpartyEmail: string;
-  ownerEmail: string;
   role: "Buyer" | "Seller";
   amount: number;
   status: "Completed" | "In Escrow";
@@ -61,9 +48,7 @@ export interface TransactionItem {
 
 export interface ReputationReview {
   id: string;
-  targetEmail: string;
-  reviewerName: string;
-  reviewerEmail: string;
+  reviewer: string;
   rating: 1 | 0 | -1;
   comment: string;
   date: string;
@@ -80,7 +65,6 @@ export interface ChatMessage {
 export interface MessageThread {
   id: string;
   partnerName: string;
-  partnerEmail: string;
   partnerLocation: string;
   watchTitle: string;
   lastMessageTime: string;
@@ -88,56 +72,7 @@ export interface MessageThread {
   messages: ChatMessage[];
 }
 
-export const DEFAULT_USER_EMAIL = "ryou@example.com";
 export const CURRENT_USER = "Ryou Mercado";
-
-export function formatNameFromEmail(email: string): string {
-  const normalized = email.trim().toLowerCase();
-  if (normalized === DEFAULT_USER_EMAIL) return "Ryou Mercado";
-
-  const localPart = normalized.split("@")[0] || "Collector";
-  const cleaned = localPart
-    .replace(/[._-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (!cleaned) return "Collector";
-  return cleaned
-    .split(" ")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
-const INITIAL_PROFILES: Record<string, CollectorProfile> = {
-  [DEFAULT_USER_EMAIL]: {
-    email: DEFAULT_USER_EMAIL,
-    displayName: "Ryou Mercado",
-    location: "Mindanao · Davao City",
-    status: "Active collector · Verified member",
-    since: "2024",
-  },
-  "davao.collector@example.com": {
-    email: "davao.collector@example.com",
-    displayName: "Davao Collector",
-    location: "Mindanao · Davao City",
-    status: "Active collector · Verified member",
-    since: "2025",
-  },
-  "chronomanila@example.com": {
-    email: "chronomanila@example.com",
-    displayName: "ChronoManila",
-    location: "Luzon · Metro Manila",
-    status: "Verified dealer · Fast shipper",
-    since: "2023",
-  },
-  "cebu.watches@example.com": {
-    email: "cebu.watches@example.com",
-    displayName: "CebuWatches",
-    location: "Visayas · Cebu City",
-    status: "Verified collector · Meetup ready",
-    since: "2024",
-  },
-};
 
 const INITIAL_WATCHES: WatchListing[] = [
   {
@@ -152,7 +87,6 @@ const INITIAL_WATCHES: WatchListing[] = [
     inclusions: "Box & papers",
     location: "Mindanao · Davao City",
     seller: "Davao Collector",
-    sellerEmail: "davao.collector@example.com",
     listedAgo: "2h ago",
     images: [
       "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
@@ -174,7 +108,6 @@ const INITIAL_WATCHES: WatchListing[] = [
     inclusions: "Full set",
     location: "Luzon · Metro Manila",
     seller: "ChronoManila",
-    sellerEmail: "chronomanila@example.com",
     listedAgo: "5h ago",
     images: [
       "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
@@ -196,7 +129,6 @@ const INITIAL_WATCHES: WatchListing[] = [
     inclusions: "Watch only",
     location: "Visayas · Cebu City",
     seller: "CebuWatches",
-    sellerEmail: "cebu.watches@example.com",
     listedAgo: "1d ago",
     images: [
       "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=900&q=80",
@@ -217,7 +149,6 @@ const INITIAL_WATCHES: WatchListing[] = [
     inclusions: "Full set",
     location: "Luzon · Makati",
     seller: "ChronoManila",
-    sellerEmail: "chronomanila@example.com",
     listedAgo: "2d ago",
     images: [
       "https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?auto=format&fit=crop&w=900&q=80",
@@ -237,7 +168,6 @@ const INITIAL_WATCHES: WatchListing[] = [
     inclusions: "Box & papers",
     location: "Mindanao · Davao City",
     seller: "Davao Collector",
-    sellerEmail: "davao.collector@example.com",
     listedAgo: "3d ago",
     images: [
       "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=900&q=80",
@@ -257,7 +187,6 @@ const INITIAL_WATCHES: WatchListing[] = [
     inclusions: "Box & papers",
     location: "Mindanao · Davao City",
     seller: "Ryou Mercado",
-    sellerEmail: DEFAULT_USER_EMAIL,
     listedAgo: "3h ago",
     images: [
       "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=900&q=80",
@@ -278,7 +207,6 @@ const INITIAL_WATCHES: WatchListing[] = [
     inclusions: "Full set",
     location: "Luzon · Metro Manila",
     seller: "ChronoManila",
-    sellerEmail: "chronomanila@example.com",
     listedAgo: "1d ago",
     images: [],
     notes: "Prefer bracelet or extra OEM leather strap. Meetup in Metro Manila.",
@@ -294,8 +222,6 @@ const INITIAL_BIDS: BidItem[] = [
     watchTitle: "Tudor Black Bay 58",
     reference: "Ref. M79030N",
     seller: "ChronoManila",
-    sellerEmail: "chronomanila@example.com",
-    bidderEmail: DEFAULT_USER_EMAIL,
     amount: 160000,
     status: "Active",
     date: "Today, 10:15 AM",
@@ -306,8 +232,6 @@ const INITIAL_BIDS: BidItem[] = [
     watchTitle: "Seiko Prospex Alpinist",
     reference: "Ref. SPB121",
     seller: "Davao Collector",
-    sellerEmail: "davao.collector@example.com",
-    bidderEmail: DEFAULT_USER_EMAIL,
     amount: 36500,
     status: "Active",
     date: "Yesterday",
@@ -320,8 +244,6 @@ const INITIAL_TRANSACTIONS: TransactionItem[] = [
     watchTitle: "Seiko Presage Cocktail Time",
     reference: "Ref. SRPB43",
     counterparty: "CebuWatches",
-    counterpartyEmail: "cebu.watches@example.com",
-    ownerEmail: DEFAULT_USER_EMAIL,
     role: "Buyer",
     amount: 18500,
     status: "Completed",
@@ -333,8 +255,6 @@ const INITIAL_TRANSACTIONS: TransactionItem[] = [
     watchTitle: "Hamilton Khaki Field Mechanical",
     reference: "Ref. H69439933",
     counterparty: "ChronoManila",
-    counterpartyEmail: "chronomanila@example.com",
-    ownerEmail: DEFAULT_USER_EMAIL,
     role: "Buyer",
     amount: 27000,
     status: "Completed",
@@ -346,9 +266,7 @@ const INITIAL_TRANSACTIONS: TransactionItem[] = [
 const INITIAL_REVIEWS: ReputationReview[] = [
   {
     id: "rev-1",
-    targetEmail: DEFAULT_USER_EMAIL,
-    reviewerName: "ChronoManila",
-    reviewerEmail: "chronomanila@example.com",
+    reviewer: "ChronoManila",
     rating: 1,
     comment: "Smooth transaction, prompt payment, and clear communication.",
     date: "Oct 30, 2026",
@@ -359,7 +277,6 @@ const INITIAL_THREADS: MessageThread[] = [
   {
     id: "t-1",
     partnerName: "ChronoManila",
-    partnerEmail: "chronomanila@example.com",
     partnerLocation: "Luzon · Metro Manila",
     watchTitle: "Tudor Black Bay 58 · Ref. M79030N",
     lastMessageTime: "10:24 AM",
@@ -384,7 +301,6 @@ const INITIAL_THREADS: MessageThread[] = [
   {
     id: "t-2",
     partnerName: "Davao Collector",
-    partnerEmail: "davao.collector@example.com",
     partnerLocation: "Mindanao · Davao City",
     watchTitle: "Seiko Prospex Alpinist · Ref. SPB121",
     lastMessageTime: "Yesterday",
@@ -402,13 +318,6 @@ const INITIAL_THREADS: MessageThread[] = [
 ];
 
 interface MarketContextType {
-  currentUserEmail: string;
-  currentUserName: string;
-  currentProfile: CollectorProfile;
-  profiles: Record<string, CollectorProfile>;
-  signInWithEmail: (email: string) => void;
-  signOut: () => void;
-  updateProfileName: (newName: string) => void;
   watches: WatchListing[];
   savedIds: string[];
   bids: BidItem[];
@@ -419,7 +328,7 @@ interface MarketContextType {
   addListing: (
     listing: Omit<
       WatchListing,
-      "id" | "seller" | "sellerEmail" | "listedAgo" | "status" | "visible"
+      "id" | "seller" | "listedAgo" | "status" | "visible"
     >
   ) => WatchListing;
   toggleListingSold: (id: string) => void;
@@ -440,10 +349,6 @@ interface MarketContextType {
 const MarketContext = createContext<MarketContextType | undefined>(undefined);
 
 export function MarketProvider({ children }: { children: React.ReactNode }) {
-  const [currentUserEmail, setCurrentUserEmail] =
-    useState<string>(DEFAULT_USER_EMAIL);
-  const [profiles, setProfiles] =
-    useState<Record<string, CollectorProfile>>(INITIAL_PROFILES);
   const [watches, setWatches] = useState<WatchListing[]>(INITIAL_WATCHES);
   const [savedIds, setSavedIds] = useState<string[]>(["w-1", "w-2"]);
   const [bids, setBids] = useState<BidItem[]>(INITIAL_BIDS);
@@ -451,59 +356,6 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     useState<TransactionItem[]>(INITIAL_TRANSACTIONS);
   const [reviews, setReviews] = useState<ReputationReview[]>(INITIAL_REVIEWS);
   const [threads, setThreads] = useState<MessageThread[]>(INITIAL_THREADS);
-
-  const currentProfile: CollectorProfile = profiles[currentUserEmail] ?? {
-    email: currentUserEmail,
-    displayName: formatNameFromEmail(currentUserEmail),
-    location: "Mindanao · Davao City",
-    status: "Active collector · Verified member",
-    since: "2026",
-  };
-
-  const currentUserName = currentProfile.displayName;
-
-  const signInWithEmail = (rawEmail: string) => {
-    const normalized = rawEmail.trim().toLowerCase() || DEFAULT_USER_EMAIL;
-    setProfiles((prev) => {
-      if (prev[normalized]) return prev;
-      return {
-        ...prev,
-        [normalized]: {
-          email: normalized,
-          displayName: formatNameFromEmail(normalized),
-          location: "Mindanao · Davao City",
-          status: "Active collector · Verified member",
-          since: "2026",
-        },
-      };
-    });
-    setCurrentUserEmail(normalized);
-  };
-
-  const signOut = () => {
-    setCurrentUserEmail(DEFAULT_USER_EMAIL);
-  };
-
-  const updateProfileName = (newName: string) => {
-    const trimmed = newName.trim();
-    if (!trimmed) return;
-    setProfiles((prev) => {
-      const existing = prev[currentUserEmail] ?? {
-        email: currentUserEmail,
-        displayName: formatNameFromEmail(currentUserEmail),
-        location: "Mindanao · Davao City",
-        status: "Active collector · Verified member",
-        since: "2026",
-      };
-      return {
-        ...prev,
-        [currentUserEmail]: {
-          ...existing,
-          displayName: trimmed,
-        },
-      };
-    });
-  };
 
   const toggleSave = (id: string) => {
     setSavedIds((prev) =>
@@ -514,14 +366,13 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
   const addListing = (
     listing: Omit<
       WatchListing,
-      "id" | "seller" | "sellerEmail" | "listedAgo" | "status" | "visible"
+      "id" | "seller" | "listedAgo" | "status" | "visible"
     >
   ): WatchListing => {
     const newItem: WatchListing = {
       ...listing,
       id: `w-${Date.now()}`,
-      seller: currentUserName,
-      sellerEmail: currentUserEmail,
+      seller: CURRENT_USER,
       listedAgo: "Just now",
       status: "Available",
       visible: true,
@@ -558,8 +409,6 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
       watchTitle: `${watch.brand.charAt(0) + watch.brand.slice(1).toLowerCase()} ${watch.model}`,
       reference: watch.reference,
       seller: watch.seller,
-      sellerEmail: watch.sellerEmail,
-      bidderEmail: currentUserEmail,
       amount,
       status: "Active",
       date: "Just now",
@@ -571,8 +420,6 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
       watchTitle: newBid.watchTitle,
       reference: watch.reference,
       counterparty: watch.seller,
-      counterpartyEmail: watch.sellerEmail,
-      ownerEmail: currentUserEmail,
       role: "Buyer",
       amount,
       status: "In Escrow",
@@ -595,7 +442,6 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     rating: 1 | 0 | -1,
     comment: string
   ) => {
-    const targetTx = transactions.find((t) => t.id === txId);
     setTransactions((prev) =>
       prev.map((tx) =>
         tx.id === txId ? { ...tx, feedbackSubmitted: true } : tx
@@ -603,9 +449,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     );
     const newReview: ReputationReview = {
       id: `rev-${Date.now()}`,
-      targetEmail: targetTx?.counterpartyEmail || currentUserEmail,
-      reviewerName: currentUserName,
-      reviewerEmail: currentUserEmail,
+      reviewer: CURRENT_USER,
       rating,
       comment:
         comment.trim() ||
@@ -622,15 +466,13 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
   const startConversation = (item: WatchListing): string => {
     const watchLabel = `${item.brand} ${item.model} · ${item.reference}`;
     const existing = threads.find(
-      (t) =>
-        t.partnerEmail === item.sellerEmail && t.watchTitle === watchLabel
+      (t) => t.partnerName === item.seller && t.watchTitle === watchLabel
     );
     if (existing) return existing.id;
 
     const newThread: MessageThread = {
       id: `t-${Date.now()}`,
       partnerName: item.seller,
-      partnerEmail: item.sellerEmail,
       partnerLocation: item.location,
       watchTitle: watchLabel,
       lastMessageTime: "Just now",
@@ -638,7 +480,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
       messages: [
         {
           id: `m-${Date.now()}`,
-          sender: currentUserName,
+          sender: CURRENT_USER,
           text:
             item.type === "WTB"
               ? `Hi ${item.seller}, I have a piece matching your WTB request for ${item.brand} ${item.model}.`
@@ -671,7 +513,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
                 ...t.messages,
                 {
                   id: `m-${Date.now()}`,
-                  sender: currentUserName,
+                  sender: CURRENT_USER,
                   text: text.trim(),
                   time: "Just now",
                   isMe: true,
@@ -686,13 +528,6 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
   return (
     <MarketContext.Provider
       value={{
-        currentUserEmail,
-        currentUserName,
-        currentProfile,
-        profiles,
-        signInWithEmail,
-        signOut,
-        updateProfileName,
         watches,
         savedIds,
         bids,

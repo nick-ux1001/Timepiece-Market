@@ -3,11 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
-import { useMarket } from "@/context/MarketContext";
 
 export default function SignInPage() {
   const router = useRouter();
-  const { signInWithEmail } = useMarket();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -19,7 +17,6 @@ export default function SignInPage() {
       return;
     }
     setError("");
-    signInWithEmail(email);
     router.push("/market");
   };
 
@@ -99,7 +96,7 @@ export default function SignInPage() {
 
           <div className="mt-5 pt-4 border-t border-[#F0EDE6] flex items-center justify-center gap-1.5 text-[11px] text-[#8C877E]">
             <Lock className="w-3 h-3" />
-            <span>Each email gets its own collector profile &amp; activity</span>
+            <span>Protected collector session</span>
           </div>
         </div>
 
